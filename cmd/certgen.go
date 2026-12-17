@@ -83,6 +83,9 @@ func New() (*cobra.Command, error) {
 	flags.Bool(option.CAEnforceValidityThroughoutLeavesDuration, defaults.CAEnforceValidityThroughoutLeavesDuration,
 		"Enforce that the CA certificates remain valid for the entire duration of the requested leaf certificates",
 	)
+	flags.String(option.KeyAlgorithm, defaults.KeyAlgorithm,
+		"Key algorithm for CA and leaf certificates (ecdsa-256, ecdsa-384, ecdsa-521, rsa-2048, rsa-3072, rsa-4096, ed25519, mldsa44, mldsa65, mldsa87)",
+	)
 
 	flags.String(option.CertsConfig, "", "YAML configuration of the certificates to generate, takes precedence over "+option.CertsConfigFile)
 	flags.String(option.CertsConfigFile, "", "Path to the file containing the YAML configuration of the certificates to generate")
@@ -157,6 +160,11 @@ func generateCertificates(log *slog.Logger) error {
 		return err
 	}
 
+	keyRequest, err := generate.ParseKeyAlgorithm(option.Config.KeyAlgorithm)
+	if err != nil {
+		return err
+	}
+
 	// Store after all the requested certs have been successfully generated
 	count := 0
 
@@ -172,7 +180,7 @@ func generateCertificates(log *slog.Logger) error {
 
 	switch {
 	case option.Config.CAGenerate:
-		err = ca.Generate(log, option.Config.CACommonName, option.Config.CAValidityDuration)
+		err = ca.Generate(log, option.Config.CACommonName, option.Config.CAValidityDuration, keyRequest)
 		if err != nil {
 			return fmt.Errorf("failed to generate CA: %w", err)
 		}
@@ -249,7 +257,7 @@ func generateCertificates(log *slog.Logger) error {
 			cfg.Namespace,
 		).WithHosts(cfg.Hosts)
 
-		err := certs[i].Generate(log, ca)
+		err := certs[i].Generate(log, ca, keyRequest)
 		if err != nil {
 			return fmt.Errorf("failed to generate cert: %w", err)
 		}
