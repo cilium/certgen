@@ -3,7 +3,9 @@
 
 package defaults
 
-import "time"
+import (
+	"time"
+)
 
 const (
 	// Debug enables debug messages.
@@ -41,4 +43,7 @@ const (
 	// enforces that the CA certificates remain valid throughput the entire duration
 	// of the leaf certificates to be generated.
 	CAEnforceValidityThroughoutLeavesDuration = false
+
+	// KeyAlgorithm is the default key algorithm for CA and leaf certificates.
+	KeyAlgorithm = "ecdsa-256"
 )
