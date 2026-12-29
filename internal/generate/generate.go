@@ -75,7 +75,7 @@ func (c *Cert) WithHosts(hosts []string) *Cert {
 }
 
 // Generate the certificate and keyfile and populate c.CertBytes and c.CertKey.
-func (c *Cert) Generate(log *slog.Logger, ca *CA) error {
+func (c *Cert) Generate(log *slog.Logger, ca *CA, keyRequest *csr.KeyRequest) error {
 	if ca == nil || ca.CAKey == nil || len(ca.CACerts) == 0 {
 		return errors.New("cannot generate certificate without a loaded or generated CA")
 	}
@@ -89,7 +89,7 @@ func (c *Cert) Generate(log *slog.Logger, ca *CA) error {
 	certRequest := &csr.CertificateRequest{
 		CN:         c.CommonName,
 		Hosts:      c.Hosts,
-		KeyRequest: csr.NewKeyRequest(),
+		KeyRequest: keyRequest,
 	}
 
 	g := &csr.Generator{Validator: genkey.Validator}
@@ -255,7 +255,7 @@ func (c *CA) Reset() {
 
 // Generate the root certificate and keyfile. Populates c.CACertBytes and
 // c.CAKeyBytes.
-func (c *CA) Generate(log *slog.Logger, commonName string, validityDuration time.Duration) error {
+func (c *CA) Generate(log *slog.Logger, commonName string, validityDuration time.Duration, keyRequest *csr.KeyRequest) error {
 	log.Info("Creating CSR for certificate authority",
 		logfields.CertCommonName, commonName,
 		logfields.CertValidityDuration, validityDuration.String(),
@@ -266,7 +266,7 @@ func (c *CA) Generate(log *slog.Logger, commonName string, validityDuration time
 		CA: &csr.CAConfig{
 			Expiry: validityDuration.String(),
 		},
-		KeyRequest: csr.NewKeyRequest(),
+		KeyRequest: keyRequest,
 	}
 	caCertBytes, _, caKeyBytes, err := initca.New(caCSR)
 	if err != nil {

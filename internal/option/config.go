@@ -59,6 +59,10 @@ const (
 	// of the leaf certificates to be generated.
 	CAEnforceValidityThroughoutLeavesDuration = "ca-enforce-validity-throughout-leaves-duration"
 
+	// KeyAlgorithm is the key algorithm used for generating CA and leaf
+	// certificates.
+	KeyAlgorithm = "key-algorithm"
+
 	// CertsConfig is the configuration describing the certificates to generate.
 	// It takes precedence over config-file if both are specified.
 	CertsConfig = "config"
@@ -114,6 +118,9 @@ type CertGenConfig struct {
 	// of the leaf certificates to be generated.
 	CAEnforceValidityThroughoutLeavesDuration bool
 
+	// KeyAlgorithm is the key algorithm for CA and leaf certificates.
+	KeyAlgorithm string
+
 	// CertsConfig is the yaml configuration describing the certificates to
 	// generate. It takes precedence over config-file if both are specified.
 	CertsConfig string
@@ -155,6 +162,7 @@ func (c *CertGenConfig) PopulateFrom(vp *viper.Viper) {
 	c.CAConfigMapName = vp.GetString(CAConfigMapName)
 	c.CAConfigMapNamespace = vp.GetString(CAConfigMapNamespace)
 	c.CAEnforceValidityThroughoutLeavesDuration = vp.GetBool(CAEnforceValidityThroughoutLeavesDuration)
+	c.KeyAlgorithm = vp.GetString(KeyAlgorithm)
 
 	c.CertsConfig = vp.GetString(CertsConfig)
 	c.CertsConfigFile = vp.GetString(CertsConfigFile)
